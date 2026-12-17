@@ -132,12 +132,22 @@ You can downlowd the GoPro dataset and the pre-trained RAFT model from their web
 ```bash
 conda activate DBCGMv2
 cd DBCGM-v2
-python PrepareGT/prepare_gt.py --infer_dataset_path {PATH_TO_GOPRO_BSDFORMAT} --real_condition_dataset_path {PATH_TO_GOPRO_FLOW} --raft_weight_path {PATH_TO_RAFT_WEIGHTS} --gt_output_path "./DBCGM_Condition"
+python PrepareGT/prepare_gt.py \
+  --infer_dataset_path {PATH_TO_GOPRO_BSDFORMAT} \
+  --real_condition_dataset_path {PATH_TO_GOPRO_FLOW}\
+  --raft_weight_path {PATH_TO_RAFT_WEIGHTS} \
+  --gt_output_path "./DBCGM_Condition"
 ```
 
 Training
 ```bash
-torchrun --nproc_per_node=2 --master_port=29514 train.py --epochs 500 --batch_size 12 --classes 3 --weight_path ./weights --bilinear --train_dataset_path {PATH_TO_TRAINING_DATA} --test_dataset_path {PATH_TO_TESTING_DATA} --weight_path {PATH_TO_SAVE_MODEL}
+CUDA_VISIBLE_DEVICES=0,1 torchrun \
+  --nproc_per_node=2 --master_port=29514 train.py \
+  --epochs 500 --batch_size 12 --classes 3 \
+  --weight_path ./weights --bilinear \
+  --train_dataset_path {PATH_TO_TRAINING_DATA} \
+  --test_dataset_path {PATH_TO_TESTING_DATA} \
+  --weight_path {PATH_TO_SAVE_MODEL}
 ```
 
 ### Stage 2: Pseudo-training Pair Generation
@@ -145,47 +155,65 @@ torchrun --nproc_per_node=2 --master_port=29514 train.py --epochs 500 --batch_si
 #### Step 1: Domain-adaptive Blur Condition Generation
 With the pre-trained DBCGM-v2, the first step is to estimate the domain-specific blur conditions for target testing videos.
 ```bash
-python train.py --test_only --classes 3 --infer_dataset_path {PATH_TO_DATA} --infer_output_path {OUTPUT_PATH} --weight_path ./weights/best_net.pth --bilinear
+python train.py --test_only --classes 3 \
+  --infer_dataset_path {PATH_TO_DATA} \
+  --infer_output_path {OUTPUT_PATH} \
+  --weight_path ./weights/best_net.pth \
+  --bilinear
 ```
 #### Step 2: Relative Sharpness Detection
 Leveraging the motion priors predicted by DBCGM-v2, the RSDM-v2 module will search for relatively sharp regions from target testing videos.
 ```bash
-python optimized_rsdm/weighted_sampling.py --input_dataset {DATASET_NAME} --input_dataset_folder {PATH_TO_CONDITION} --output_json_folder {OUTPUT_PATH}
+python optimized_rsdm/weighted_sampling.py \
+  --input_dataset {DATASET_NAME} \
+  --input_dataset_folder {PATH_TO_CONDITION} \
+  --output_json_folder {OUTPUT_PATH}
 ```
 #### Step 3: Generate domain-specific training data
 This section utilizes [ID-Blau](https://github.com/plusgood-steven/ID-Blau) and our domain-adaptive blur condition to generate new training data for fine-tuning deblurring model.
 ```bash
 python BlurringModel/main.py \
-    --model_path {PATH_TO_IDBLAU_CKPT} \
-    --input_folder_path {PATH_TO_DATASET} \
-    --rsdm_results {PATH_TO_RSDM_JSON} \
-    --blur_condition_folder_path {PATH_TO_BLUR_CONDITION} \
-    --output_folder_path {OUTPUT_PATH}
+  --model_path {PATH_TO_IDBLAU_CKPT}  \
+  --input_folder_path {PATH_TO_DATASET} \
+  --rsdm_results {PATH_TO_RSDM_JSON} \
+  --blur_condition_folder_path {PATH_TO_BLUR_CONDITION} \
+  --output_folder_path {OUTPUT_PATH}
 ```
 ### Stage 3: Test-time Adaptation and Testing
+Now, you can use the result from our RSDM and the new generated training data from ID-Blau to fine-tune your video deblurring model. In this section, We take [ESTRNN](https://github.com/zzh-tech/ESTRNN) for example. You can download the GoPro pre-trained weight from their github page.
 #### Adapting
 ```bash
+CUDA_VISIBLE_DEVICES=0,1 torchrun \
+  --nproc_per_node=2 --master_port=29540 \
+  DeblurringModel/ESTRNN/deblur_finetune_DDP.py \
+  --data_path {PATH_TO_RSDM_JSON}  \
+  --valid_data_path {PATH_TO_DATASET} \
+  --dir_path {OUTPUT_PATH} \
+  --model_name {DATASET_NAME} \
+  --resume {GOPRO_PRE-TRAINED_CKPT} \
+  --reblur_data_path {PATH_TO_GENERATED_DATA}
 ```
 #### Testing
 ```bash
+python DeblurringModel/ESTRNN/deblur_inference.py \
+  --data_path {PATH_TO_DATASET} \
+  --dir_path {OUTPUT_PATH} \
+  --model_path {ADAPTED_MODEL}\
+  --dataset {DATASET_NAME}
 ```
 ## 📝 Citation
 
 If you find this work useful in your research, please consider citing our paper:
 
-<!-- ```bibtex
+```bibtex
 @article{hsieh2026dadeblurv2,
-  title   = {DADeblur-v2: Enhanced Domain-adaptive Video
-             Deblurring via Test-time Blurring},
-  author  = {Hsieh, Huei-Yu and He, Jin-Ting and Tsai, Fu-Jen
-             and Peng, Yan-Tsung and Huang, Chun-Rong
-             and Tsai, Chung-Chi and Lin, Kuan-Min
-             and Lin, Chia-Wen and Lin, Yen-Yu},
-  journal = {IEEE Transactions on Circuits and Systems
-             for Video Technology},
-  year    = {2026}
+  title   = {DADeblur-v2: Enhanced Domain-adaptive Video Deblurring via Test-time Blurring},
+  author  = {Hsieh, Huei-Yu and He, Jin-Ting and Tsai, Fu-Jen and Peng, Yan-Tsung and Huang, Chun-Rong and Tsai, Chung-Chi and Lin, Kuan-Min and Lin, Chia-Wen and Lin, Yen-Yu},
+  journal = {IEEE Transactions on Circuits and Systems for Video Technology},
+  year    = {2026},
+  doi     = {10.1109/TCSVT.2026.3757715}
 }
-``` -->
+```
 
 ## 🙏 Acknowledgement
 
