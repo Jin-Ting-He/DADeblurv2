@@ -16,7 +16,7 @@
 ## 🔔 News
 
 - **[2026]** Our paper has been accepted by IEEE Transactions on Circuits and Systems for Video Technology (IEEE TCSVT).
-- **[TBD]** Code and pretrained models will be released.
+- **[2026]** Code and pretrained weights are now available in our [GitHub repository](https://github.com/Jin-Ting-He/DADeblurv2) and [Google Drive folder](https://drive.google.com/drive/folders/1_SOn_4K7Dr7Rt2G3mPctdBTAJ1t-o4Bi?usp=sharing).
 
 ## 📖 Overview
 
@@ -27,7 +27,7 @@ Based on these estimated conditions, we further design a relative sharpness dete
 Finally, the generated pseudo-sharp and blurred pairs are used to finetune a deblurring model to bridge the domain gap. Extensive experimental results demonstrate that DADeblur-v2 significantly improves state-of-the-art video deblurring methods, providing average performance gains of **2.96dB** on various real-world video deblurring datasets.
 
 <p align="center">
-  <img src="assets/pipeline.jpg" width="95%" alt="Overall architecture of DADeblur-v2">
+  <img src="docs/assets/pipeline.jpg" width="95%" alt="Overall architecture of DADeblur-v2">
 </p>
 
 ## ✨ Key Contributions
@@ -47,7 +47,7 @@ We evaluate DADeblur-v2 on five real-world video deblurring datasets using five 
 DADeblur-v2 consistently improves video deblurring performance across different backbones and real-world datasets.
 
 <p align="center">
-  <img src="assets/main_table.png" width="95%" alt="Main Experiments Table of DADeblur-v2">
+  <img src="docs/assets/main_table.png" width="95%" alt="Main Experiments Table of DADeblur-v2">
 </p>
 
 ### Computational Efficiency

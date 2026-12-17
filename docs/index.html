@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="DADeblur-v2 is a test-time domain adaptation framework for real-world video deblurring."
+    >
+    <title>DADeblur-v2 — Test-time Domain Adaptation for Video Deblurring</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17233b;
+        --muted: #62708a;
+        --paper: #f7f9fc;
+        --white: #fff;
+        --line: #e3e9f2;
+        --blue: #3974dc;
+        --blue-dark: #193763;
+        --cyan: #62d6d1;
+        --shadow: 0 8px 24px rgb(21 42 79 / 5%);
+        --content-width: 1120px;
+        --page-gutter: 24px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.65;
+      }
+
+      a {
+        color: var(--blue);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 112px 0 76px;
+        background: linear-gradient(128deg, #142643, #1a3764 68%, #21416c);
+        color: var(--white);
+      }
+
+      .hero-content,
+      main,
+      footer {
+        width: min(var(--content-width), calc(100% - var(--page-gutter) * 2));
+        margin-inline: auto;
+      }
+
+      .nav {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 10;
+        border-bottom: 1px solid #d9e3f0;
+        background: rgb(237 243 253 / 96%);
+        backdrop-filter: blur(12px);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        width: min(var(--content-width), calc(100% - var(--page-gutter) * 2));
+        padding-block: 9px;
+        margin-inline: auto;
+      }
+
+      .brand {
+        color: var(--blue-dark);
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: .02em;
+      }
+
+      .brand:hover {
+        color: var(--blue);
+        text-decoration: none;
+      }
+
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        font-size: .84rem;
+      }
+
+      .nav-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 30px;
+        padding: 4px 0 3px;
+        border-bottom: 2px solid transparent;
+        color: #53647d;
+        transition: border-color .16s ease, color .16s ease;
+      }
+
+      .nav-links a:hover,
+      .nav-links a:focus-visible {
+        border-bottom-color: var(--blue);
+        color: var(--blue);
+        text-decoration: none;
+      }
+
+      .brand:focus-visible,
+      .nav-links a:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 18px;
+        color: #b7d7ff;
+        font-size: .78rem;
+        font-weight: 750;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 22px;
+        height: 2px;
+        background: var(--cyan);
+        content: "";
+      }
+
+      h1 {
+        margin: 0;
+        color: var(--cyan);
+        font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+        font-weight: 700;
+        letter-spacing: -.025em;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+
+      .hero-subtitle {
+        max-width: 760px;
+        margin: 16px 0 0;
+        padding-top: 13px;
+        border-top: 1px solid rgb(255 255 255 / 22%);
+        color: rgb(255 255 255 / 79%);
+        font-size: clamp(1.05rem, 2vw, 1.3rem);
+        line-height: 1.55;
+      }
+
+      .authors {
+        max-width: 1100px;
+        margin: 20px 0 0;
+        color: rgb(255 255 255 / 88%);
+        font-size: 1.05rem;
+        line-height: 1.55;
+      }
+
+      .equal-note {
+        color: rgb(255 255 255 / 65%);
+        font-size: .83rem;
+      }
+
+      .authors sup {
+        font-size: .72em;
+        line-height: 0;
+        vertical-align: super;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 10px 18px;
+        border: 1px solid rgb(255 255 255 / 28%);
+        border-radius: 5px;
+        color: var(--white);
+        font-size: .92rem;
+        font-weight: 700;
+        transition: background .18s ease;
+      }
+
+      .button:hover {
+        background: rgb(255 255 255 / 8%);
+        text-decoration: none;
+      }
+
+      .button-primary {
+        border-color: var(--cyan);
+        background: var(--cyan);
+        color: #102b46;
+      }
+
+      .button-primary:hover {
+        background: #83e6e1;
+      }
+
+      main {
+        padding: 0 0 84px;
+      }
+
+      .highlights {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        position: relative;
+        z-index: 2;
+        margin-top: -35px;
+        align-items: stretch;
+      }
+
+      .highlight {
+        display: flex;
+        min-height: 132px;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 22px 24px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--white);
+        box-shadow: var(--shadow);
+      }
+
+      .highlight strong {
+        display: block;
+        color: var(--blue-dark);
+        font-size: clamp(1.65rem, 3vw, 2.2rem);
+        letter-spacing: -.04em;
+        line-height: 1.2;
+      }
+
+      .highlight span {
+        display: block;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: .89rem;
+      }
+
+      section {
+        scroll-margin-top: 88px;
+        margin-top: 82px;
+      }
+
+      .section-heading {
+        max-width: none;
+        margin-bottom: 28px;
+      }
+
+      .section-heading > p:not(.eyebrow) {
+        max-width: 760px;
+      }
+
+      .section-heading .eyebrow {
+        margin-bottom: 9px;
+        color: var(--blue);
+      }
+
+      h2 {
+        margin: 0;
+        font-size: clamp(1.25rem, 2.1vw, 1.8rem);
+        letter-spacing: -.03em;
+        line-height: 1.3;
+      }
+
+      .section-heading p,
+      .body-copy {
+        color: var(--muted);
+      }
+
+      .section-heading p {
+        margin: 12px 0 0;
+      }
+
+      .figure-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        margin: 0;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--white);
+      }
+
+      .figure-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 3px;
+      }
+
+      .results-layout .figure-card img {
+        flex: 1;
+        min-height: 0;
+        object-fit: contain;
+      }
+
+      .figure-caption {
+        margin: 12px 6px 2px;
+        color: var(--muted);
+        font-size: .88rem;
+        text-align: center;
+      }
+
+      .contributions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 16px;
+      }
+
+      .method-contributions {
+        margin-top: 22px;
+      }
+
+      .contribution {
+        height: 100%;
+        padding: 23px 24px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--white);
+      }
+
+      .contribution-number {
+        color: var(--blue);
+        font-size: .78rem;
+        font-weight: 800;
+        letter-spacing: .12em;
+      }
+
+      h3 {
+        margin: 8px 0 7px;
+        font-size: 1.12rem;
+        letter-spacing: -.015em;
+      }
+
+      .contribution p {
+        margin: 0;
+        color: var(--muted);
+        font-size: .94rem;
+      }
+
+      .results-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+        gap: 22px;
+        margin-top: 22px;
+      }
+
+      .efficiency-row {
+        display: grid;
+        grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+        align-items: stretch;
+        gap: 22px;
+        margin-top: 22px;
+      }
+
+      .efficiency {
+        width: 100%;
+        margin-inline: 0;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--white);
+      }
+
+      .efficiency h3 {
+        margin: 0;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .efficiency table {
+        font-size: .9rem;
+      }
+
+      .efficiency th,
+      .efficiency td {
+        padding: 10px 14px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: .9rem;
+      }
+
+      th,
+      td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: .78rem;
+        font-weight: 700;
+      }
+
+      td:last-child,
+      th:last-child {
+        text-align: right;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .efficiency-note {
+        margin: 0;
+        padding: 0 16px 12px;
+        color: var(--muted);
+        font-size: .78rem;
+      }
+
+      .time-callout {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 22px 28px;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--blue);
+        border-radius: 6px;
+        background: #edf3fd;
+      }
+
+      .time-callout-label {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: .78rem;
+        font-weight: 750;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+      }
+
+      .time-callout-value {
+        margin: 0;
+        color: var(--blue-dark);
+        font-size: 2.5rem;
+        font-weight: 800;
+        letter-spacing: -.05em;
+        line-height: 1.1;
+      }
+
+      .time-callout-copy {
+        max-width: 34ch;
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: .92rem;
+      }
+
+      .visualization-heading {
+        margin-top: 46px;
+      }
+
+      .workflow {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 16px;
+        counter-reset: stage;
+      }
+
+      .stage {
+        position: relative;
+        height: 100%;
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--white);
+        counter-increment: stage;
+      }
+
+      .stage::before {
+        display: block;
+        margin-bottom: 16px;
+        color: var(--blue);
+        content: "0" counter(stage);
+        font-size: .82rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+      }
+
+      .stage p {
+        margin: 0;
+        color: var(--muted);
+        font-size: .92rem;
+      }
+
+      .datasets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 20px;
+      }
+
+      .dataset-label {
+        align-self: center;
+        margin-right: 3px;
+        color: var(--muted);
+        font-size: .82rem;
+        font-weight: 650;
+      }
+
+      .dataset-label:not(:first-child) {
+        margin-left: 12px;
+      }
+
+      .tag {
+        padding: 6px 11px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: transparent;
+        color: var(--blue-dark);
+        font-size: .82rem;
+        font-weight: 650;
+      }
+
+      .citation {
+        overflow-x: auto;
+        padding: 22px 24px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #edf2f8;
+        color: #273951;
+        font-size: .88rem;
+        line-height: 1.65;
+      }
+
+      .citation-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 12px;
+      }
+
+      .citation-label {
+        color: var(--blue-dark);
+        font-size: .82rem;
+        font-weight: 750;
+      }
+
+      .citation-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+      }
+
+      .citation-status {
+        color: var(--muted);
+        font-size: .78rem;
+      }
+
+      .copy-button {
+        padding: 7px 12px;
+        border: 1px solid #cbd8e9;
+        border-radius: 4px;
+        background: var(--white);
+        color: var(--blue-dark);
+        cursor: pointer;
+        font: inherit;
+        font-size: .82rem;
+        font-weight: 650;
+      }
+
+      .copy-button:hover {
+        border-color: var(--blue);
+        background: #f7faff;
+      }
+
+      .copy-button:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+
+      .citation pre {
+        margin: 0;
+        font: inherit;
+        white-space: pre;
+      }
+
+      footer {
+        padding: 24px 0;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: .86rem;
+      }
+
+      @media (max-width: 900px) {
+        .efficiency-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 760px) {
+        :root {
+          --page-gutter: 20px;
+        }
+
+        .hero {
+          padding-top: 104px;
+          padding-bottom: 70px;
+        }
+
+        h1 {
+          white-space: normal;
+        }
+
+        .nav-links {
+          justify-content: flex-end;
+          gap: 12px;
+          font-size: .78rem;
+        }
+
+        .highlights,
+        .results-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .contributions,
+        .workflow {
+          grid-template-columns: 1fr;
+          grid-auto-rows: auto;
+        }
+
+        .highlights {
+          margin-top: -28px;
+        }
+
+        section {
+          scroll-margin-top: 105px;
+          margin-top: 64px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        :root {
+          --page-gutter: 16px;
+        }
+        .nav-inner {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 0;
+          padding-block: 6px;
+        }
+
+        .nav-links {
+          justify-content: flex-start;
+          gap: 10px;
+          font-size: .72rem;
+        }
+
+        .nav-links a {
+          min-height: 26px;
+          padding: 3px 0 2px;
+        }
+
+        .hero {
+          padding-top: 112px;
+        }
+
+        h1 {
+          font-size: 1.2rem;
+        }
+
+        .citation-toolbar {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .citation-actions {
+          justify-content: space-between;
+          width: 100%;
+        }
+
+        .hero-actions {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .button {
+          width: 100%;
+        }
+
+        th,
+        td {
+          padding-inline: 10px;
+          font-size: .82rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          transition-duration: .01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav" aria-label="Main navigation">
+        <div class="nav-inner">
+          <a class="brand" href="#top">DADeblur-v2</a>
+          <div class="nav-links">
+            <a href="#overview">Overview</a>
+            <a href="#method">Method</a>
+            <a href="#results">Results</a>
+            <a href="#workflow">Workflow</a>
+            <a href="#citation">Citation</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="hero-content" id="top">
+        <p class="eyebrow">IEEE TCSVT · 2026</p>
+        <h1>DADeblur-v2: Enhanced Domain-adaptive Video Deblurring via Test-time Blurring</h1>
+        <p class="authors">
+          Huei-Yu Hsieh<sup>*</sup>, Jin-Ting He<sup>*</sup>, Fu-Jen Tsai, Yan-Tsung Peng,
+          Chun-Rong Huang, Chung-Chi Tsai, Kuan-Min Lin, Chia-Wen Lin, and Yen-Yu Lin
+          <br><span class="equal-note">* Equal contribution.</span>
+        </p>
+        <p class="hero-subtitle">
+          Test-time domain adaptation for real-world video deblurring, without target-domain
+          sharp references.
+        </p>
+        <div class="hero-actions">
+          <a
+            class="button"
+            href="https://doi.org/10.1109/TCSVT.2026.3757715"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Paper</a>
+          <a
+            class="button button-primary"
+            href="https://github.com/Jin-Ting-He/DADeblurv2"
+            target="_blank"
+            rel="noopener noreferrer"
+          >GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="highlights" aria-label="Project highlights">
+        <div class="highlight">
+          <strong>+2.96 dB</strong>
+          <span>Average performance gain across five real-world datasets</span>
+        </div>
+        <div class="highlight">
+          <strong>56.45%</strong>
+          <span>Less total adaptation time than the original DADeblur</span>
+        </div>
+        <div class="highlight">
+          <strong>7.68 M</strong>
+          <span>Parameters in the internal adaptation module</span>
+        </div>
+      </div>
+
+      <section id="overview">
+        <div class="section-heading">
+          <p class="eyebrow">The challenge</p>
+          <h2>Bridging the gap between training and the real world</h2>
+          <p>
+            Video deblurring models can lose performance when real-world blur differs from
+            the training data. At deployment time, sharp reference videos are usually unavailable,
+            making conventional supervised fine-tuning impractical.
+          </p>
+        </div>
+        <p class="body-copy">
+          DADeblur-v2 addresses this challenge with test-time domain adaptation. It estimates
+          target-specific blur conditions, finds relatively sharp regions in blurry input videos,
+          and uses a diffusion-based blurring model to synthesize domain-matched training pairs.
+          These pairs then fine-tune a deblurring model for the target domain.
+        </p>
+      </section>
+
+      <section id="method">
+        <div class="section-heading">
+          <p class="eyebrow">How it works</p>
+          <h2>From blurry target videos to domain-adapted deblurring</h2>
+          <p>
+            The framework combines blur-condition estimation, pseudo-sharp region selection,
+            realistic blur synthesis, and test-time fine-tuning.
+          </p>
+        </div>
+        <figure class="figure-card">
+          <img
+            src="assets/pipeline.jpg"
+            alt="DADeblur-v2 pipeline showing blur-condition estimation, relative sharpness detection, blur synthesis, and test-time model adaptation"
+          >
+          <figcaption class="figure-caption">
+            Overview of the DADeblur-v2 test-time adaptation pipeline.
+          </figcaption>
+        </figure>
+
+        <div class="contributions method-contributions">
+          <article class="contribution">
+            <span class="contribution-number">01 / DOMAIN-AWARE BLUR</span>
+            <h3>Estimate spatio-temporal blur conditions</h3>
+            <p>
+              DBCGM-v2 uses a Multi-view Selective Scan Module and Multi-view Channel Grouping
+              Scan strategy to capture temporal dependencies and estimate domain-specific blur.
+            </p>
+          </article>
+          <article class="contribution">
+            <span class="contribution-number">02 / PSEUDO-SHARP REGIONS</span>
+            <h3>Find relatively sharp content</h3>
+            <p>
+              RSDM-v2 uses the predicted blur conditions to identify relatively sharp regions
+              in target videos, providing pseudo-sharp images for blur synthesis.
+            </p>
+          </article>
+          <article class="contribution">
+            <span class="contribution-number">03 / REALISTIC SYNTHESIS</span>
+            <h3>Generate target-domain training pairs</h3>
+            <p>
+              A diffusion-based blurring model uses pseudo-sharp images and estimated blur
+              conditions to synthesize realistic, domain-consistent blurred videos.
+            </p>
+          </article>
+          <article class="contribution">
+            <span class="contribution-number">04 / TEST-TIME ADAPTATION</span>
+            <h3>Fine-tune for the target domain</h3>
+            <p>
+              The generated pairs help adapt a video deblurring backbone to the unseen domain,
+              without relying on target-domain sharp ground truth during inference.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="results">
+        <div class="section-heading">
+          <p class="eyebrow">Evaluation</p>
+          <h2>Stronger results, more efficient adaptation</h2>
+          <p>
+            Experiments across five real-world video deblurring datasets and five state-of-the-art
+            backbones show consistent improvements. The reported average gain is 2.96 dB.
+          </p>
+        </div>
+        <div class="datasets" aria-label="Evaluation datasets">
+          <span class="dataset-label">Datasets</span>
+          <span class="tag">BSD</span>
+          <span class="tag">RealBlur</span>
+          <span class="tag">RBVD</span>
+          <span class="dataset-label">Backbones</span>
+          <span class="tag">ESTRNN</span>
+          <span class="tag">MMP-RNN</span>
+          <span class="tag">VDTR</span>
+          <span class="tag">DSTNet+</span>
+          <span class="tag">STDANet++</span>
+        </div>
+        <div class="results-layout">
+          <figure class="figure-card">
+            <img
+              src="assets/main_table.png"
+              alt="Quantitative comparison of DADeblur-v2 on real-world video deblurring datasets and backbones"
+            >
+            <figcaption class="figure-caption">Quantitative results from the paper.</figcaption>
+          </figure>
+        </div>
+        <div class="efficiency-row">
+          <div class="efficiency">
+            <h3>Computational efficiency</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Metric</th>
+                  <th scope="col">DADeblur</th>
+                  <th scope="col">DADeblur-v2</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Module runtime</td>
+                  <td>1118.576 s</td>
+                  <td>144.801 s</td>
+                </tr>
+                <tr>
+                  <td>Parameters</td>
+                  <td>33.24 M</td>
+                  <td>7.68 M</td>
+                </tr>
+                <tr>
+                  <td>Total adaptation</td>
+                  <td>1724.944 s</td>
+                  <td>751.169 s</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="efficiency-note">Runtime measured using an NVIDIA RTX 3090 GPU.</p>
+          </div>
+          <aside class="time-callout" aria-label="Adaptation time reduction">
+            <p class="time-callout-label">Total adaptation time</p>
+            <p class="time-callout-value">56.45% less</p>
+            <p class="time-callout-copy">
+              Time required compared with the original DADeblur.
+            </p>
+          </aside>
+        </div>
+        <div class="section-heading visualization-heading">
+          <p class="eyebrow">Qualitative comparison</p>
+          <h2>Visual results across real-world clips</h2>
+          <p>
+            Comparisons across five deblurring backbones show how test-time adaptation restores
+            details in challenging real-world scenes.
+          </p>
+        </div>
+        <figure class="figure-card">
+          <img
+            src="assets/deblur_visv2.jpg"
+            alt="Visual comparison across five deblurring models, with blurry inputs, enlarged regions, baseline results, DADeblur-v2 results, and sharp references"
+          >
+          <figcaption class="figure-caption">
+            Green boxes indicate the enlarged regions. DADeblur-v2 results recover finer details
+            than the corresponding baseline outputs.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="workflow">
+        <div class="section-heading">
+          <p class="eyebrow">Project workflow</p>
+          <h2>Three stages to adapt a deblurring model</h2>
+          <p>
+            The repository includes training, pseudo-pair generation, adaptation, and testing
+            instructions. See the README for commands, data formats, and environment setup.
+          </p>
+        </div>
+        <div class="workflow">
+          <article class="stage">
+            <h3>Train DBCGM-v2</h3>
+            <p>
+              Prepare blur-condition training data using GoPro and optical flow, then train
+              the domain-adaptive condition generator.
+            </p>
+          </article>
+          <article class="stage">
+            <h3>Generate pseudo-pairs</h3>
+            <p>
+              Estimate target blur conditions, select relatively sharp regions, and synthesize
+              domain-specific training data with ID-Blau.
+            </p>
+          </article>
+          <article class="stage">
+            <h3>Adapt and evaluate</h3>
+            <p>
+              Fine-tune a deblurring backbone with the generated pairs, then run inference
+              on target-domain videos.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="citation">
+        <div class="section-heading">
+          <p class="eyebrow">Reference</p>
+          <h2>Citation</h2>
+          <p>If you find this work useful, please cite the paper:</p>
+        </div>
+        <div class="citation">
+          <div class="citation-toolbar">
+            <span class="citation-label">BibTeX</span>
+            <div class="citation-actions">
+              <span class="citation-status" id="copy-status" aria-live="polite"></span>
+              <button class="copy-button" id="copy-citation" type="button">Copy</button>
+            </div>
+          </div>
+          <pre id="citation-text">@article{hsieh2026dadeblurv2,
+  title   = {DADeblur-v2: Enhanced Domain-adaptive Video Deblurring via Test-time Blurring},
+  author  = {Hsieh, Huei-Yu and He, Jin-Ting and Tsai, Fu-Jen and Peng, Yan-Tsung and Huang, Chun-Rong and Tsai, Chung-Chi and Lin, Kuan-Min and Lin, Chia-Wen and Lin, Yen-Yu},
+  journal = {IEEE Transactions on Circuits and Systems for Video Technology},
+  year    = {2026},
+  doi     = {10.1109/TCSVT.2026.3757715}
+}</pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      DADeblur-v2 · Official implementation ·
+      <a href="https://github.com/Jin-Ting-He/DADeblurv2" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+    </footer>
+    <script>
+      const copyButton = document.getElementById("copy-citation");
+      const citationText = document.getElementById("citation-text");
+      const copyStatus = document.getElementById("copy-status");
+
+      if (!(copyButton instanceof HTMLButtonElement) || !(citationText instanceof HTMLElement) || !(copyStatus instanceof HTMLElement)) {
+        throw new Error("Citation copy controls are missing from the page.");
+      }
+
+      copyButton.addEventListener("click", async () => {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+          copyStatus.textContent = "Clipboard access is unavailable. Select and copy the citation manually.";
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(citationText.textContent.trim());
+          copyButton.textContent = "Copied";
+          copyStatus.textContent = "Citation copied to clipboard.";
+        } catch (error) {
+          console.error("Failed to copy citation to clipboard.", error);
+          copyStatus.textContent = "Copy failed. Select and copy the BibTeX text.";
+        }
+      });
+    </script>
+  </body>
+</html>
