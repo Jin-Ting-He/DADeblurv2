@@ -1,0 +1,41 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments / Conda / Jupyter
+.env
+.venv/
+env/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Model weights & checkpoints (keep large files out of Git)
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.engine
+
+# Datasets, outputs, logs & TensorBoard / WandB
+data/
+datasets/
+results/
+outputs/
+experiments/
+runs/
+logs/
+wandb/
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+scripts/
