@@ -1,17 +1,9 @@
 
-# DADeblur-v2: Enhanced Domain-adaptive Video Deblurring via Test-time Blurring
+<h1 align="center">DADeblur-v2: Enhanced Domain-adaptive Video Deblurring via Test-time Blurring</h1>
 
-<div align="center">
+<p align="center"><strong>Huei-Yu Hsieh<sup>*</sup>, Jin-Ting He<sup>*</sup>, Fu-Jen Tsai, Yan-Tsung Peng, Chun-Rong Huang, Chung-Chi Tsai, Kuan-Min Lin, Chia-Wen Lin, and Yen-Yu Lin</strong></p>
 
-### Official Implementation of our IEEE Transactions on Circuits and Systems for Video Technology (TCSVT) Paper
-
-**Huei-Yu Hsieh\*, Jin-Ting He\*, Fu-Jen Tsai, Yan-Tsung Peng, Chun-Rong Huang, Chung-Chi Tsai, Kuan-Min Lin, Chia-Wen Lin, and Yen-Yu Lin**
-
-\*Equal contribution.
-
-</div>
-
----
+<p align="center"><sup>*</sup> Equal contribution.</p>
 
 ## 🔔 News
 
